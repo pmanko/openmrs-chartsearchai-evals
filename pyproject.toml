@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openmrs-chartsearchai-evals"
+version = "0.1.0"
+description = "OpenMRS ChartSearchAI synthetic clinical evaluation scenarios, hardware/model comparison manifests, and reproducible benchmark configuration"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MPL-2.0" }
+authors = [
+  { name = "OpenMRS ChartSearchAI Contributors" }
+]
+dependencies = [
+  "clinical-ai-validation-harness>=0.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+]
+
+[tool.setuptools]
+packages = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

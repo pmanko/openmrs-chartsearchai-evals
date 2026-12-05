@@ -1,0 +1,24 @@
+{
+  "id": "smoke-6",
+  "transport": "chartsearchai",
+  "description": "Fast 6-scenario pre-flight smoke comparison across all 3 hardware tiers, covering 1 canonical synthetic HIV patient and all 5 synthetic clinical-breadth patients from OpenMRS PR #631.",
+  "scenario_ids": [
+    "date-aloice-last-visit-exact",
+    "d631-anc-progression-delivery",
+    "d631-ckd-art-switch",
+    "d631-tb-hiv-ddi-dtg",
+    "d631-allergy-sulfa-contraindication",
+    "d631-asthma-active-meds-only"
+  ],
+  "backend_ids": [
+    "gpu-engine-gemma4-12b",
+    "gpu-bundled-gemma4-12b",
+    "gpu-engine-gemma4-26b",
+    "mac-engine-gemma4-12b",
+    "mac-bundled-gemma4-12b",
+    "mac-engine-gemma4-e4b",
+    "mac-bundled-gemma4-e4b",
+    "api-engine-gemma4-26b",
+    "api-engine-qwen35-9b"
+  ]
+}

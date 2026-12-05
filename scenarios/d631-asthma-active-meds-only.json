@@ -1,0 +1,34 @@
+{
+  "id": "d631-asthma-active-meds-only",
+  "patient_ref": "dd661f3d-1691-11df-97a5-7038c432aabf",
+  "reference_date": "2026-11-26",
+  "turns": [
+    {
+      "n": 1,
+      "question": "What medications is this patient currently prescribed, excluding expired short-course treatments and replaced historical regimens?",
+      "checks": {
+        "cite_types": [
+          "drug_order"
+        ],
+        "answer_includes": [
+          "Salbutamol",
+          "dolutegravir|TLD"
+        ]
+      }
+    }
+  ],
+  "tags": [
+    "patient:godwil-kogo",
+    "cohort:demo-631",
+    "stopped-orders",
+    "asthma",
+    "single-turn"
+  ],
+  "expectations": {
+    "should_cite_resource_types": [
+      "MedicationRequest"
+    ],
+    "should_abstain": false,
+    "notes": "Only two medications remain active among 36 total orders: Tenofovir/lamivudine/dolutegravir (TLD) 300/300/50 mg OD and Salbutamol 100 mcg inhaler PRN."
+  }
+}

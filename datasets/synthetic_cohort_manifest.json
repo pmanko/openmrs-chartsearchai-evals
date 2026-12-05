@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "synthetic_only": true,
+  "contains_phi": false,
+  "license": "MPL-2.0",
+  "cohorts": {
+    "canonical_hiv_demo": {
+      "source_dataset": "openmrs-large-demo-data-2-7-0",
+      "patients": [
+        {
+          "patient_id": 39,
+          "uuid": "dd5558ed-1691-11df-97a5-7038c432aabf",
+          "slug": "aloice-mukangu",
+          "name": "Aloice Mukangu",
+          "clinical_focus": "Longitudinal HIV care, ART adherence, encounter dates, medication windows, and weight trajectory"
+        },
+        {
+          "patient_id": 2417,
+          "uuid": "dd75c020-1691-11df-97a5-7038c432aabf",
+          "slug": "zabella-halambe",
+          "name": "Zabella Halambe",
+          "clinical_focus": "Longitudinal HIV monitoring, structured weight tables, and endpoint comparisons"
+        },
+        {
+          "patient_id": 5289,
+          "uuid": "dd8b9076-1691-11df-97a5-7038c432aabf",
+          "slug": "ellcky-minayo",
+          "name": "Ellcky Minayo",
+          "clinical_focus": "Pediatric/adolescent growth and longitudinal HIV clinical observations"
+        }
+      ]
+    },
+    "demo_631_clinical_breadth": {
+      "upstream_release_tag": "demo-data-5945-2026-11-26",
+      "upstream_release_url": "https://github.com/openmrs/openmrs-module-chartsearchai/releases/tag/demo-data-5945-2026-11-26",
+      "upstream_dump_sha256": "3d4e1e5b2b01c110251d93ccaef285aa5555de4fb216769cc34b192f7c7cb42d",
+      "upstream_pr": "https://github.com/openmrs/openmrs-module-chartsearchai/pull/631",
+      "patients": [
+        {
+          "patient_id": 10688,
+          "uuid": "ae9ad92d-2df1-566b-83c3-4ef4219fe347",
+          "slug": "adhiambo-simiyu",
+          "name": "Adhiambo Simiyu",
+          "clinical_focus": "Antenatal care through term delivery (40+2w), anaemia in pregnancy, IPTp-SP, postnatal week-6 follow-up"
+        },
+        {
+          "patient_id": 10689,
+          "uuid": "8ee8e008-430d-568d-a4e1-3f44b53a633e",
+          "slug": "hassan-simiyu",
+          "name": "Hassan Simiyu",
+          "linked_mother_uuid": "ae9ad92d-2df1-566b-83c3-4ef4219fe347",
+          "clinical_focus": "Linked newborn infant for mother-child relationship integrity, WHO EPI immunizations & growth"
+        },
+        {
+          "patient_id": 5393,
+          "uuid": "dd8c2a6e-1691-11df-97a5-7038c432aabf",
+          "slug": "edda-kesho",
+          "name": "Edda Kesho",
+          "clinical_focus": "Cardiometabolic multimorbidity (HTN + T2DM + CKD + HIV), renal TDF-to-TAF switch, HbA1c & creatinine series"
+        },
+        {
+          "patient_id": 2128,
+          "uuid": "dd74bff5-1691-11df-97a5-7038c432aabf",
+          "slug": "nevele-ngososei",
+          "name": "Nevele Ngososei",
+          "clinical_focus": "HIV + active pulmonary TB co-infection, RHZE-to-RH transition, rifampicin-dolutegravir DDI supplemental DTG 50mg"
+        },
+        {
+          "patient_id": 3719,
+          "uuid": "dd808ed9-1691-11df-97a5-7038c432aabf",
+          "slug": "jecynter-otwane",
+          "name": "Jecynter Otwane",
+          "clinical_focus": "Depression on fluoxetine, sulfonamide drug allergy, resolved allergic dermatitis, stopped co-trimoxazole & TPT, PHQ-9 series"
+        },
+        {
+          "patient_id": 683,
+          "uuid": "dd661f3d-1691-11df-97a5-7038c432aabf",
+          "slug": "godwil-kogo",
+          "name": "Godwil Kogo",
+          "clinical_focus": "Chronic asthma on salbutamol inhaler + HIV on TLD, 5 resolved acute illnesses (INACTIVE), 35 stopped historical orders, viral load blip"
+        }
+      ]
+    }
+  }
+}
