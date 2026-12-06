@@ -73,8 +73,17 @@ def verify() -> None:
         assert "context" not in cset, (
             f"comparison set {cpath.name} must not carry external umbrella context URLs"
         )
+        per_set_meta_path = ROOT / "arm_metadata" / cpath.name
+        arm_meta = (
+            json.loads(per_set_meta_path.read_text(encoding="utf-8"))
+            if per_set_meta_path.is_file()
+            else arm_meta_closeout
+        )
         for bid in cset["backend_ids"]:
             assert bid in backends, f"{cpath.name} backend {bid} missing from backends.json"
+            assert bid in arm_meta, (
+                f"{cpath.name} backend {bid} missing from resolved arm_metadata ({per_set_meta_path.name if per_set_meta_path.is_file() else 'three-tier-closeout-200.json'})"
+            )
         for sid in cset["scenario_ids"]:
             assert (ROOT / "scenarios" / f"{sid}.json").is_file(), (
                 f"{cpath.name} scenario missing: {sid}"
