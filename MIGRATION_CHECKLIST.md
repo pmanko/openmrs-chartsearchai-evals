@@ -10,8 +10,8 @@
 
 ## Phase 2: Full 34-Scenario & Chart Snapshot Population
 
-- [ ] Copy the remaining 17 canonical synthetic HIV single-turn and multi-turn scenarios (`hiv-zabella-*`, `hiv-aloice-*`, `am-*`, `ek-growth`, `abstain-out-of-chart`, `convo-*`) into `scenarios/`.
-- [ ] Copy the remaining 11 PR `#631` synthetic scenarios (`d631-anc-meds-expired-status`, `d631-convo-*`, `d631-dm-hba1c-table`, `d631-htn-bp-6mo`, `d631-tb-phase-transition`, `d631-depression-phq9-trend`, `d631-asthma-active-vs-resolved`, `d631-vl-blip-history`) into `scenarios/`.
-- [ ] Copy `demo_631_slice.json.gz` into `datasets/demo_631_slice.json.gz` and port `scripts/seed_demo_slice.py` for one-command MariaDB slice loading + synchronous QueryStore per-patient reindexing.
-- [ ] Export and commit the 8 synthetic QueryStore chart snapshots under `charts/` so `harness-cli validate judge --blind` runs 100% offline.
-- [ ] Verify `harness-cli validate check three-tier-closeout-200 --data-root .` passes in CI.
+- [x] Copy the remaining 17 canonical synthetic HIV single-turn and multi-turn scenarios (`hiv-zabella-*`, `hiv-aloice-*`, `am-*`, `ek-growth`, `abstain-out-of-chart`, `convo-*`) into `scenarios/`.
+- [x] Copy the remaining 11 PR `#631` synthetic scenarios (`d631-anc-meds-expired-status`, `d631-convo-*`, `d631-dm-hba1c-table`, `d631-htn-bp-6mo`, `d631-tb-phase-transition`, `d631-depression-phq9-trend`, `d631-asthma-active-vs-resolved`, `d631-vl-blip-history`) into `scenarios/`.
+- [x] Copy `demo_631_slice.json.gz` into `datasets/demo_631_slice.json.gz` and port `scripts/seed_demo_slice.py` for one-command MariaDB slice loading + synchronous QueryStore per-patient reindexing.
+- [x] Export and commit the 8 synthetic QueryStore chart snapshots under `charts/` so `harness-cli validate judge --blind` runs 100% offline.
+- [x] Verify `harness-cli validate check three-tier-closeout-200 --data-root .` passes in CI.

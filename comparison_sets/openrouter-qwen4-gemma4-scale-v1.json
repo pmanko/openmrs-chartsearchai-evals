@@ -1,0 +1,24 @@
+{
+  "id": "openrouter-qwen4-gemma4-scale-v1",
+  "transport": "chartsearchai",
+  "description": "OpenRouter Cloud API open-weight scaling comparison (3 arms x 12 scenarios = 36 judged cells, 21 turns/arm at unified reference_date 2026-11-26): compares Gemma 4 31B Dense, Qwen4 35B-A3B MoE, and Gemma 4 26B-A4B MoE on OpenMRS AI Engine full-chart orchestration across 6 HIV and 6 OpenMRS PR #631 clinical scenarios.",
+  "scenario_ids": [
+    "date-aloice-last-visit-exact",
+    "hiv-zabella-weight-table",
+    "hiv-aloice-orders-window",
+    "abstain-out-of-chart",
+    "convo-safety-escalation",
+    "am-convo-azt-anemia",
+    "d631-anc-meds-expired-status",
+    "d631-ckd-art-switch",
+    "d631-tb-hiv-ddi-dtg",
+    "d631-allergy-sulfa-contraindication",
+    "d631-asthma-active-meds-only",
+    "d631-convo-cardiometabolic-renal"
+  ],
+  "backend_ids": [
+    "api-engine-gemma4-26b",
+    "api-engine-gemma4-31b",
+    "api-engine-qwen4-35b"
+  ]
+}

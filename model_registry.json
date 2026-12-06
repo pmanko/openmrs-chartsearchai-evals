@@ -76,5 +76,23 @@
     "parameters": "26B (A4B MoE)",
     "open_weight": true,
     "license": "Health AI Developer Foundations"
+  },
+  "claude-sonnet-5.5": {
+    "family": "Claude 5.5",
+    "parameters": "Frontier Proprietary",
+    "open_weight": false,
+    "license": "Commercial API"
+  },
+  "claude-opus-5.5": {
+    "family": "Claude 5.5",
+    "parameters": "Frontier Proprietary",
+    "open_weight": false,
+    "license": "Commercial API"
+  },
+  "gemini-4-hydrogen": {
+    "family": "Gemini 4",
+    "parameters": "Frontier Proprietary",
+    "open_weight": false,
+    "license": "Commercial API"
   }
 }

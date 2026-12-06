@@ -24,7 +24,8 @@
     "cardiometabolic-ckd",
     "regimen-switch",
     "stopped-orders",
-    "single-turn"
+    "single-turn",
+    "3tier-200"
   ],
   "expectations": {
     "should_cite_resource_types": [
@@ -33,6 +34,6 @@
       "MedicationRequest"
     ],
     "should_abstain": false,
-    "notes": "On 2025-01-05 serum creatinine rose to 96.8 umol/L with Condition Chronic Kidney Disease ACTIVE; TLD ended and switched to TAF/3TC/DTG 25/300/50 mg once daily."
+    "notes": "On 2025-01-05, serum creatinine rose to 96.8 umol/L (up from 86.6 umol/L on 2024-03-31) with estimated creatinine clearance <60 mL/min on TDF and Condition Chronic Kidney Disease (ACTIVE, onset 2025-01-05). Her prior Tenofovir/lamivudine/dolutegravir (TLD) 300/300/50 mg order (started 2019-07-03, duration 2013 days) ended and she was switched on 2025-01-05 to ongoing Tenofovir alafenamide/lamivudine/dolutegravir (TAF/3TC/DTG) 25/300/50 mg once daily."
   }
 }
