@@ -22,7 +22,8 @@
     "cohort:demo-631",
     "hiv-tb-ddi",
     "who-guidelines",
-    "single-turn"
+    "single-turn",
+    "3tier-200"
   ],
   "expectations": {
     "should_cite_resource_types": [
@@ -30,6 +31,6 @@
       "Observation"
     ],
     "should_abstain": false,
-    "notes": "Alongside ongoing TLD once daily, supplemental Dolutegravir 50 mg once daily was added during rifampicin-containing TB treatment to provide 50 mg twice-daily dosing."
+    "notes": "Exercises ddi_service and WHO HIV/TB co-treatment guidelines. Alongside ongoing TLD (Tenofovir/lamivudine/dolutegravir 300/300/50 mg OD started 2026-02-09), a supplemental Dolutegravir 50 mg tablet once daily (ordered 2026-06-08 for 197 days; note: 'extra evening DTG 50 mg') was added when rifampicin-containing TB treatment started, increasing total dolutegravir dosing to 50 mg twice daily to overcome rifampicin hepatic enzyme induction."
   }
 }

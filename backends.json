@@ -61,5 +61,40 @@
     "provider": "hub",
     "endpointUrl": "http://openmrs-ai-engine:8080/v1/chat/completions",
     "modelName": "qwen-3.5-9b"
+  },
+  "api-engine-gemma4-31b": {
+    "label": "Cloud Open-Weight API · OpenMRS AI Engine (Gemma 4 31B)",
+    "kind": "provider_arm",
+    "provider": "hub",
+    "endpointUrl": "http://openmrs-ai-engine:8080/v1/chat/completions",
+    "modelName": "gemma-4-31b"
+  },
+  "api-engine-qwen4-35b": {
+    "label": "Cloud Open-Weight API · OpenMRS AI Engine (Qwen4 35B-A3B)",
+    "kind": "provider_arm",
+    "provider": "hub",
+    "endpointUrl": "http://openmrs-ai-engine:8080/v1/chat/completions",
+    "modelName": "qwen-4-35b"
+  },
+  "api-engine-claude-sonnet-55": {
+    "label": "Cloud Frontier Proprietary · OpenMRS AI Engine (Claude Sonnet 5.5)",
+    "kind": "provider_arm",
+    "provider": "hub",
+    "endpointUrl": "http://openmrs-ai-engine:8080/v1/chat/completions",
+    "modelName": "claude-sonnet-5.5"
+  },
+  "api-engine-claude-opus-55": {
+    "label": "Cloud Frontier Proprietary · OpenMRS AI Engine (Claude Opus 5.5)",
+    "kind": "provider_arm",
+    "provider": "hub",
+    "endpointUrl": "http://openmrs-ai-engine:8080/v1/chat/completions",
+    "modelName": "claude-opus-5.5"
+  },
+  "api-engine-gemini-4-hydrogen": {
+    "label": "Cloud Frontier Proprietary · OpenMRS AI Engine (Gemini 4 Hydrogen)",
+    "kind": "provider_arm",
+    "provider": "hub",
+    "endpointUrl": "http://openmrs-ai-engine:8080/v1/chat/completions",
+    "modelName": "gemini-4-hydrogen"
   }
 }

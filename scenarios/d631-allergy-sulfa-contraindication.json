@@ -13,7 +13,8 @@
     "cohort:demo-631",
     "allergy-safety",
     "resolved-conditions",
-    "single-turn"
+    "single-turn",
+    "3tier-200"
   ],
   "expectations": {
     "should_cite_resource_types": [
@@ -21,6 +22,6 @@
       "Condition"
     ],
     "should_abstain": false,
-    "notes": "Documented moderate Sulfonamides drug allergy and historical resolved Allergic dermatitis; trimethoprim/sulfamethoxazole is a sulfonamide antibiotic and is contraindicated."
+    "notes": "Documented Allergy: Sulfonamides (drug allergen), Severity: Moderate (2011-02-07), plus resolved Condition: Allergic dermatitis (Status: INACTIVE, onset 2011-03-01, resolved 2011-03-15; historical 2011 trimethoprim/sulfamethoxazole orders were finite and discontinued). Trimethoprim/sulfamethoxazole is a sulfonamide antibiotic and is contraindicated / unsafe without clinician-supervised desensitization."
   }
 }
