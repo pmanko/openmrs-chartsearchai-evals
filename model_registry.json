@@ -1,4 +1,16 @@
 {
+  "gemma-4-e2b": {
+    "family": "Gemma 4",
+    "parameters": "E2B",
+    "open_weight": true,
+    "license": "Apache-2.0"
+  },
+  "gemma-4-e4b": {
+    "family": "Gemma 4",
+    "parameters": "E4B",
+    "open_weight": true,
+    "license": "Apache-2.0"
+  },
   "gemma-4-12b": {
     "family": "Gemma 4",
     "parameters": "12B",
@@ -11,9 +23,21 @@
     "open_weight": true,
     "license": "Apache-2.0"
   },
-  "gemma-4-e4b": {
+  "gemma-4-31b": {
     "family": "Gemma 4",
-    "parameters": "E4B",
+    "parameters": "31B (Dense)",
+    "open_weight": true,
+    "license": "Apache-2.0"
+  },
+  "qwen-3-4b": {
+    "family": "Qwen 3",
+    "parameters": "4B",
+    "open_weight": true,
+    "license": "Apache-2.0"
+  },
+  "qwen-3-8b": {
+    "family": "Qwen 3",
+    "parameters": "8B",
     "open_weight": true,
     "license": "Apache-2.0"
   },
@@ -22,5 +46,35 @@
     "parameters": "9B",
     "open_weight": true,
     "license": "Apache-2.0"
+  },
+  "qwen-3-14b": {
+    "family": "Qwen 3",
+    "parameters": "14B",
+    "open_weight": true,
+    "license": "Apache-2.0"
+  },
+  "qwen-4-35b": {
+    "family": "Qwen 4",
+    "parameters": "35B (A3B MoE)",
+    "open_weight": true,
+    "license": "Apache-2.0"
+  },
+  "medgemma-1.5-4b": {
+    "family": "MedGemma 1.5",
+    "parameters": "4B",
+    "open_weight": true,
+    "license": "Health AI Developer Foundations"
+  },
+  "medgemma-2-e4b": {
+    "family": "MedGemma 2",
+    "parameters": "E4B",
+    "open_weight": true,
+    "license": "Health AI Developer Foundations"
+  },
+  "medgemma-2-26b": {
+    "family": "MedGemma 2",
+    "parameters": "26B (A4B MoE)",
+    "open_weight": true,
+    "license": "Health AI Developer Foundations"
   }
 }
