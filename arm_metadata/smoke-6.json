@@ -1,0 +1,56 @@
+{
+  "gpu-engine-gemma4-12b": {
+    "title": "GPU Server · OpenMRS AI Engine (Gemma 4 12B)",
+    "short_title": "GPU · Engine 12B",
+    "tier": "tier1_gpu_server",
+    "path": "hub"
+  },
+  "gpu-bundled-gemma4-12b": {
+    "title": "GPU Server · Bundled ChartSearchAI (Gemma 4 12B)",
+    "short_title": "GPU · Bundled 12B",
+    "tier": "tier1_gpu_server",
+    "path": "bundled"
+  },
+  "gpu-engine-gemma4-26b": {
+    "title": "GPU Server · OpenMRS AI Engine (Gemma 4 26B A4B)",
+    "short_title": "GPU · Engine 26B",
+    "tier": "tier1_gpu_server",
+    "path": "hub"
+  },
+  "mac-engine-gemma4-12b": {
+    "title": "Local 64 GB Mac · OpenMRS AI Engine (Gemma 4 12B)",
+    "short_title": "Mac · Engine 12B",
+    "tier": "tier2_local_mac",
+    "path": "hub"
+  },
+  "mac-bundled-gemma4-12b": {
+    "title": "Local 64 GB Mac · Bundled ChartSearchAI (Gemma 4 12B)",
+    "short_title": "Mac · Bundled 12B",
+    "tier": "tier2_local_mac",
+    "path": "bundled"
+  },
+  "mac-engine-gemma4-e4b": {
+    "title": "Local 64 GB Mac · OpenMRS AI Engine (Gemma 4 E4B)",
+    "short_title": "Mac · Engine E4B",
+    "tier": "tier2_local_mac",
+    "path": "hub"
+  },
+  "mac-bundled-gemma4-e4b": {
+    "title": "Local 64 GB Mac · Bundled ChartSearchAI (Gemma 4 E4B)",
+    "short_title": "Mac · Bundled E4B",
+    "tier": "tier2_local_mac",
+    "path": "bundled"
+  },
+  "api-engine-gemma4-26b": {
+    "title": "Cloud Open-Weight API · OpenMRS AI Engine (Gemma 4 26B A4B)",
+    "short_title": "API · Engine 26B",
+    "tier": "tier3_cloud_api",
+    "path": "hub"
+  },
+  "api-engine-qwen35-9b": {
+    "title": "Cloud Open-Weight API · OpenMRS AI Engine (Qwen 3.5 9B)",
+    "short_title": "API · Engine 9B",
+    "tier": "tier3_cloud_api",
+    "path": "hub"
+  }
+}

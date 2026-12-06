@@ -1,0 +1,17 @@
+{
+  "api-engine-gemma4-26b": {
+    "tier": "Tier 3 — Hosted Open-Weight API",
+    "architecture": "openmrs-ai-engine",
+    "provider": "OpenRouter (google/gemma-4-26b-a4b-it)"
+  },
+  "api-engine-gemma4-31b": {
+    "tier": "Tier 3 — Hosted Open-Weight API",
+    "architecture": "openmrs-ai-engine",
+    "provider": "OpenRouter (google/gemma-4-31b-it)"
+  },
+  "api-engine-qwen4-35b": {
+    "tier": "Tier 3 — Hosted Open-Weight API",
+    "architecture": "openmrs-ai-engine",
+    "provider": "OpenRouter (qwen/qwen4-35b-a3b)"
+  }
+}

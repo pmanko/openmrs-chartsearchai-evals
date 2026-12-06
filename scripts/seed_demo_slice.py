@@ -299,10 +299,14 @@ def load_slice_fixture(path: Path) -> dict[str, Any]:
     if data.get("schema_version") != "openmrs_demo_631_slice.v1":
         raise ValueError(f"Unsupported slice schema in {path}: {data.get('schema_version')!r}")
     patients = data.get("patients") or []
-    _assert_canonical_untouched(
-        tuple(int(p["patient_id"]) for p in patients),
-        [str(p["uuid"]) for p in patients],
-    )
+    got_ids = {int(p["patient_id"]) for p in patients}
+    got_uuids = {str(p["uuid"]) for p in patients}
+    _assert_canonical_untouched(tuple(got_ids), list(got_uuids))
+    expected_uuids = {str(p["uuid"]) for p in SLICE_PATIENTS}
+    if got_ids != set(SLICE_IDS) or got_uuids != expected_uuids:
+        raise ValueError(
+            f"Slice fixture patient set mismatch in {path}: got ids={sorted(got_ids)}, expected={sorted(SLICE_IDS)}"
+        )
     return data
 
 
@@ -565,7 +569,6 @@ def apply_slice_to_db(data: dict[str, Any], *, container: str, db: str) -> dict[
         f"DELETE FROM relationship WHERE person_a IN ({pids_csv}) OR person_b IN ({pids_csv});\n",
         f"DELETE FROM patient_identifier WHERE patient_id IN ({pids_csv});\n",
         f"DELETE FROM patient WHERE patient_id IN ({pids_csv});\n",
-        f"DELETE FROM person_attribute WHERE person_id IN ({pids_csv});\n",
         f"DELETE FROM person_address WHERE person_id IN ({pids_csv});\n",
         f"DELETE FROM person_name WHERE person_id IN ({pids_csv});\n",
         f"DELETE FROM person WHERE person_id IN ({pids_csv});\n",
@@ -741,7 +744,7 @@ def _expunge_es_patient_tombstones(
         idx = str(hit.get("_index") or "")
         ver = hit.get("_version")
         exp_ver = expected_versions.get(doc_id)
-        if exp_ver is None or (isinstance(ver, int) and ver > exp_ver + 86_400_000):
+        if exp_ver is not None and isinstance(ver, int) and ver > exp_ver + 86_400_000:
             stale_by_index.setdefault(idx, []).append(doc_id)
 
     if not stale_by_index:
