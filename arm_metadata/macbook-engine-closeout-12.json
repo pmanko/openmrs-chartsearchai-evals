@@ -1,0 +1,35 @@
+{
+  "mac-engine-qwen4-35b": {
+    "title": "Local 64 GB Mac · OpenMRS AI Engine (Qwen 4 35B A3B)",
+    "short_title": "Mac · Engine Qwen4 35B",
+    "label": "Mac M3 Max · Engine · Qwen 4 35B",
+    "kind": "hub",
+    "path": "hub",
+    "tier": "tier2_local_mac",
+    "tier_label": "Tier 2 · Local 64 GB Mac",
+    "models": "Qwen 4 35B-A3B",
+    "config": "Local Metal llama-server -> OpenMRS AI Engine (WHO HIV KB + Terminology + DDI)"
+  },
+  "mac-engine-gemma4-26b": {
+    "title": "Local 64 GB Mac · OpenMRS AI Engine (Gemma 4 26B A4B)",
+    "short_title": "Mac · Engine Gemma4 26B",
+    "label": "Mac M3 Max · Engine · Gemma 4 26B",
+    "kind": "hub",
+    "path": "hub",
+    "tier": "tier2_local_mac",
+    "tier_label": "Tier 2 · Local 64 GB Mac",
+    "models": "Gemma 4 26B-A4B",
+    "config": "Local Metal llama-server -> OpenMRS AI Engine (WHO HIV KB + Terminology + DDI)"
+  },
+  "mac-engine-gemma4-12b": {
+    "title": "Local 64 GB Mac · OpenMRS AI Engine (Gemma 4 12B)",
+    "short_title": "Mac · Engine Gemma4 12B",
+    "label": "Mac M3 Max · Engine · Gemma 4 12B",
+    "kind": "hub",
+    "path": "hub",
+    "tier": "tier2_local_mac",
+    "tier_label": "Tier 2 · Local 64 GB Mac",
+    "models": "Gemma 4 12B",
+    "config": "Local Metal llama-server -> OpenMRS AI Engine (WHO HIV KB + Terminology + DDI)"
+  }
+}
