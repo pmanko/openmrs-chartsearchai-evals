@@ -1,0 +1,24 @@
+{
+  "id": "macbook-engine-closeout-12",
+  "transport": "chartsearchai",
+  "description": "Local 64 GB Apple Silicon Metal parity benchmark (3 OpenMRS AI Engine arms x 12 representative scenarios = 36 cells, 63 turns at reference_date 2026-11-26) spanning 6 synthetic HIV scenarios and 6 synthetic clinical-breadth scenarios from OpenMRS PR #631.",
+  "scenario_ids": [
+    "date-aloice-last-visit-exact",
+    "hiv-zabella-weight-table",
+    "hiv-aloice-orders-window",
+    "abstain-out-of-chart",
+    "convo-safety-escalation",
+    "am-convo-azt-anemia",
+    "d631-anc-meds-expired-status",
+    "d631-ckd-art-switch",
+    "d631-tb-hiv-ddi-dtg",
+    "d631-allergy-sulfa-contraindication",
+    "d631-asthma-active-meds-only",
+    "d631-convo-cardiometabolic-renal"
+  ],
+  "backend_ids": [
+    "mac-engine-qwen4-35b",
+    "mac-engine-gemma4-26b",
+    "mac-engine-gemma4-12b"
+  ]
+}

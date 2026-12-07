@@ -96,5 +96,19 @@
     "provider": "hub",
     "endpointUrl": "http://openmrs-ai-engine:8080/v1/chat/completions",
     "modelName": "gemini-4-hydrogen"
+  },
+  "mac-engine-gemma4-26b": {
+    "label": "Local 64 GB Mac · OpenMRS AI Engine (Gemma 4 26B A4B)",
+    "kind": "provider_arm",
+    "provider": "hub",
+    "endpointUrl": "http://openmrs-ai-engine:8080/v1/chat/completions",
+    "modelName": "gemma-4-26b"
+  },
+  "mac-engine-qwen4-35b": {
+    "label": "Local 64 GB Mac · OpenMRS AI Engine (Qwen 4 35B A3B)",
+    "kind": "provider_arm",
+    "provider": "hub",
+    "endpointUrl": "http://openmrs-ai-engine:8080/v1/chat/completions",
+    "modelName": "qwen-4-35b"
   }
 }
