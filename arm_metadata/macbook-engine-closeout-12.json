@@ -2,34 +2,76 @@
   "mac-engine-qwen4-35b": {
     "title": "Local 64 GB Mac · OpenMRS AI Engine (Qwen 4 35B A3B)",
     "short_title": "Mac · Engine Qwen4 35B",
-    "label": "Mac M3 Max · Engine · Qwen 4 35B",
-    "kind": "hub",
+    "label": "Mac M5 Pro · Engine · Qwen 4 35B",
+    "kind": "provider_arm",
     "path": "hub",
     "tier": "tier2_local_mac",
     "tier_label": "Tier 2 · Local 64 GB Mac",
-    "models": "Qwen 4 35B-A3B",
-    "config": "Local Metal llama-server -> OpenMRS AI Engine (WHO HIV KB + Terminology + DDI)"
+    "models": [
+      {
+        "id": "qwen-4-35b",
+        "family": "Qwen 4",
+        "params": "35B-A3B",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "config": {
+      "provider": "hub",
+      "preset_id": "qwen-4-35b",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "enrichers": ["terminology_kb", "who_smart_hiv_kb", "drug_safety_packs"]
+    }
   },
   "mac-engine-gemma4-26b": {
     "title": "Local 64 GB Mac · OpenMRS AI Engine (Gemma 4 26B A4B)",
     "short_title": "Mac · Engine Gemma4 26B",
-    "label": "Mac M3 Max · Engine · Gemma 4 26B",
-    "kind": "hub",
+    "label": "Mac M5 Pro · Engine · Gemma 4 26B",
+    "kind": "provider_arm",
     "path": "hub",
     "tier": "tier2_local_mac",
     "tier_label": "Tier 2 · Local 64 GB Mac",
-    "models": "Gemma 4 26B-A4B",
-    "config": "Local Metal llama-server -> OpenMRS AI Engine (WHO HIV KB + Terminology + DDI)"
+    "models": [
+      {
+        "id": "gemma-4-26b",
+        "family": "Gemma 4",
+        "params": "26B-A4B",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "config": {
+      "provider": "hub",
+      "preset_id": "gemma-4-26b",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "enrichers": ["terminology_kb", "who_smart_hiv_kb", "drug_safety_packs"]
+    }
   },
   "mac-engine-gemma4-12b": {
     "title": "Local 64 GB Mac · OpenMRS AI Engine (Gemma 4 12B)",
     "short_title": "Mac · Engine Gemma4 12B",
-    "label": "Mac M3 Max · Engine · Gemma 4 12B",
-    "kind": "hub",
+    "label": "Mac M5 Pro · Engine · Gemma 4 12B",
+    "kind": "provider_arm",
     "path": "hub",
     "tier": "tier2_local_mac",
     "tier_label": "Tier 2 · Local 64 GB Mac",
-    "models": "Gemma 4 12B",
-    "config": "Local Metal llama-server -> OpenMRS AI Engine (WHO HIV KB + Terminology + DDI)"
+    "models": [
+      {
+        "id": "gemma-4-12b",
+        "family": "Gemma 4",
+        "params": "12B",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "config": {
+      "provider": "hub",
+      "preset_id": "gemma-4-12b",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "enrichers": ["terminology_kb", "who_smart_hiv_kb", "drug_safety_packs"]
+    }
   }
 }
