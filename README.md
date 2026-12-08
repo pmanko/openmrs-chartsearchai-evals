@@ -1,22 +1,14 @@
 # `openmrs-chartsearchai-evals`
 
-Standalone, reproducible clinical evaluation configuration pack for **OpenMRS ChartSearchAI**
-and [`openmrs-ai-engine`](https://github.com/openmrs/openmrs-ai-engine), executed via the
-lightweight `validate` runner in `clinical-ai-validation-harness`.
-
-## Overview
-
-This repository packages 100% synthetic OpenMRS demonstration patient references, clinical
-question scenarios, hardware/model arm cards, and comparison manifests for evaluating
-ChartSearchAI across three deployment tiers:
-
-1. **Tier 1 — Dedicated GPU Server:** Self-hosted `openmrs-ai-engine` (`Gemma 4 12B`, `Gemma 4 26B A4B`) alongside built-in `openmrs-module-chartsearchai` Bundled (`Gemma 4 12B`) parity control.
-2. **Tier 2 — Local Clinic Workstation (64 GB Apple Silicon Mac):** Offline local clinic deployment (`Gemma 4 12B` default and `Gemma 4 E4B` edge profile).
-3. **Tier 3 — Hosted OpenAI-Compatible Cloud API:** Open-weight cloud inference bridge (`Gemma 4 26B A4B`, `Qwen 3.5 9B`).
+Standalone, reproducible clinical evaluation harness and synthetic benchmark pack for
+**OpenMRS ChartSearchAI** and [`openmrs-ai-engine`](https://github.com/openmrs/openmrs-ai-engine).
+It installs the generic `clinical-eval-core` evaluation engine alongside the OpenMRS
+transport, global-property guard, `demo_631` slice seeder, and 34 synthetic clinical
+scenarios via the `chartsearchai-eval` CLI.
 
 ## Synthetic Demonstration Patient Cohort (Zero Real PHI)
 
-All scenarios target public, 100% synthetic OpenMRS demonstration records documented in
+All scenarios target public, synthetic OpenMRS demonstration records documented in
 [`datasets/synthetic_cohort_manifest.json`](datasets/synthetic_cohort_manifest.json):
 
 - **3 Canonical Synthetic HIV Demo Patients (`large-demo-data-2-7-0`):**
@@ -30,45 +22,49 @@ All scenarios target public, 100% synthetic OpenMRS demonstration records docume
   - `Jecynter Otwane` (`dd808ed9-1691-11df-97a5-7038c432aabf`) — sulfonamide drug allergy, stopped co-trimoxazole & TPT, depression on fluoxetine with PHQ-9 trajectory.
   - `Godwil Kogo` (`dd661f3d-1691-11df-97a5-7038c432aabf`) — chronic asthma + HIV on TLD, 5 resolved acute illnesses (`INACTIVE`), 35 stopped historical orders, viral load blip.
 
-## Reproducible Evaluation Commands
+## Installation and Quickstart
+
+Install the standalone package in a fresh virtual environment without cloning the upstream
+monorepo:
 
 ```bash
-# 1. Install slim validation runner (only PyYAML + requests required)
-python3 -m venv .venv
-.venv/bin/pip install clinical-ai-validation-harness
+uv venv && uv pip install --python .venv/bin/python -e ".[seed,dev]"
+```
 
-# 2. Pre-flight check of comparison set & arm transport contracts
-.venv/bin/harness-cli validate check smoke-6 --data-root .
+Run the full evaluation lifecycle with pre-configured ChartSearchAI defaults
+(`http://localhost:8889/openmrs`, `reference_date = 2026-11-26`, bundled `scenarios/`,
+`charts/`, `backends.json`, and `arm_metadata/`):
 
-# 3. Execute pre-flight smoke benchmark at fixed reference date
-.venv/bin/harness-cli validate run smoke-6 \
-  --data-root . \
-  --arm-metadata arm_metadata/three-tier-closeout-200.json \
-  --reference-date 2026-11-26 \
-  --output-dir artifacts/validate
+```bash
+# 1. Verify scenario pack integrity and validate all comparison manifests offline
+.venv/bin/chartsearchai-eval verify
+.venv/bin/chartsearchai-eval check --all
 
-# 4. Run deterministic turn assertions, blind LLM judging, and v2 JSON report emission
-.venv/bin/harness-cli validate expect <run_id> --output-dir artifacts/validate
-.venv/bin/harness-cli validate judge <run_id> --output-dir artifacts/validate --blind
-.venv/bin/harness-cli validate report <run_id> --output-dir artifacts/validate
+# 2. (Optional) Seed the 5 curated PR #631 patients + newborn into local OpenMRS MariaDB
+.venv/bin/chartsearchai-eval seed --apply
 
-# 5. Concurrent multi-clinician SSE throughput & TTFT/TPOT goodput benchmark
-.venv/bin/harness-cli validate concurrency smoke-6 \
-  --data-root . \
-  --backend-id mac-engine-gemma4-12b \
-  --users 4 --turns-per-user 2 \
-  --output-dir artifacts/concurrency
+# 3. Run the 6-scenario smoke comparison (temporarily sets & restores OpenMRS GPs)
+.venv/bin/chartsearchai-eval run smoke-6 --configure-gp
+
+# 4. Run deterministic assertions, blind LLM judging, and v2 JSON report emission
+.venv/bin/chartsearchai-eval expect <run_id>
+.venv/bin/chartsearchai-eval judge <run_id> --blind
+.venv/bin/chartsearchai-eval report <run_id>
+
+# 5. Concurrent multi-clinician SSE throughput & TTFT/TPOT benchmark
+.venv/bin/chartsearchai-eval concurrency smoke-6 --backend-id mac-engine-qwen4-35b --users 4 --turns-per-user 2
 ```
 
 ## Repository Structure
 
+- `src/openmrs_chartsearchai_evals/`: OpenMRS `ChartSearchAiTransport`, `OpenMrsGlobalPropertyGuard`, ChartSearchAI defaults, and the `chartsearchai-eval` CLI built on `clinical-eval-core`.
 - `backends.json` & `model_registry.json`: Engine endpoint, provider (`bundled` vs `hub` / `openmrs-ai-engine`), and open-weight model descriptors.
-- `comparison_sets/`: `smoke-6.json` (6-scenario pre-flight) and `three-tier-closeout-200.json` (34-scenario × 6-arm matrix).
-- `scenarios/`: Turn-by-turn clinical prompts and deterministic citation/content assertions.
-- `datasets/`: Synthetic cohort provenance manifest (`synthetic_cohort_manifest.json`) and slice seeding metadata.
-- `arm_metadata/`: Hardware tier, model family, and clinical safety configuration cards (`three-tier-closeout-200.json`).
-- `scripts/`: `run_evaluation.sh` and `verify_pack.py`.
+- `comparison_sets/`: `smoke-6.json`, `three-tier-closeout-200.json`, `macbook-engine-closeout-12.json`, and OpenRouter model comparison manifests.
+- `scenarios/` & `charts/`: 34 synthetic multi-turn clinical scenarios and 8 QueryStore patient chart snapshots.
+- `arm_metadata/`: Hardware tier, model family, and serving configuration cards per backend ID.
+- `datasets/`: Synthetic cohort provenance manifest and compact PR `#631` MariaDB slice (`demo_631_slice.json.gz`).
+- `scripts/`: `seed_demo_slice.py`, `verify_pack.py`, and `run_evaluation.sh`.
 
 ## License
 
-Licensed under **MPL-2.0 with Healthcare Disclaimer** (standard OpenMRS license, Apache-2.0 compatible).
+Released under the [Mozilla Public License 2.0](LICENSE).

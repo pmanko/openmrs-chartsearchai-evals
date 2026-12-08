@@ -118,7 +118,12 @@ def verify() -> None:
         if not path.is_file():
             continue
         rel = path.relative_to(ROOT).as_posix()
-        if rel.startswith((".git/", ".venv/", ".pytest_cache/")) or "__pycache__" in rel or rel.endswith(".gz"):
+        if (
+            rel.startswith((".git/", ".venv/", ".pytest_cache/", "artifacts/", "build/", "dist/"))
+            or "__pycache__" in rel
+            or ".egg-info" in rel
+            or rel.endswith(".gz")
+        ):
             continue
         text = path.read_text(encoding="utf-8", errors="ignore")
         for match in pat.finditer(text):

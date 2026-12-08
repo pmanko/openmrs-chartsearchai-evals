@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "openmrs-chartsearchai-evals"
-version = "0.1.0"
-description = "OpenMRS ChartSearchAI synthetic clinical evaluation scenarios, hardware/model comparison manifests, and reproducible benchmark configuration"
+version = "0.2.0"
+description = "Standalone OpenMRS ChartSearchAI clinical evaluation harness, synthetic demonstration scenarios, and reproducible benchmark runner"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MPL-2.0" }
@@ -13,16 +13,26 @@ authors = [
   { name = "OpenMRS ChartSearchAI Contributors" }
 ]
 dependencies = [
-  "clinical-ai-validation-harness>=0.1.0",
+  "clinical-eval-core @ git+https://github.com/pmanko/clinical-ai-validation-harness.git@fe39fcc6c51268b3d3d8e7c117e89990ff5d3f45#subdirectory=packages/clinical-eval-core",
 ]
 
 [project.optional-dependencies]
+seed = [
+  "PyMySQL>=1.1",
+]
 dev = [
   "pytest>=8.0.0",
 ]
 
-[tool.setuptools]
-packages = []
+[project.scripts]
+chartsearchai-eval = "openmrs_chartsearchai_evals.cli:main"
+
+[tool.setuptools.package-dir]
+"" = "src"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["openmrs_chartsearchai_evals*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

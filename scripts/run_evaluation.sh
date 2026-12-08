@@ -7,15 +7,13 @@ OUTPUT_DIR="${OUTPUT_DIR:-artifacts/validate}"
 
 cd "$(dirname "$0")/.."
 
-DEFAULT_ARM_META="arm_metadata/three-tier-closeout-200.json"
-if [[ -f "arm_metadata/${COMPARISON_SET}.json" ]]; then
-  DEFAULT_ARM_META="arm_metadata/${COMPARISON_SET}.json"
+CLI="chartsearchai-eval"
+if [[ -x ".venv/bin/chartsearchai-eval" ]]; then
+  CLI=".venv/bin/chartsearchai-eval"
 fi
-ARM_METADATA="${ARM_METADATA:-${DEFAULT_ARM_META}}"
 
-harness-cli validate check "${COMPARISON_SET}" --data-root .
-harness-cli validate run "${COMPARISON_SET}" \
-  --data-root . \
-  --arm-metadata "${ARM_METADATA}" \
+"${CLI}" check "${COMPARISON_SET}"
+"${CLI}" run "${COMPARISON_SET}" \
   --reference-date "${REFERENCE_DATE}" \
-  --output-dir "${OUTPUT_DIR}"
+  --output-dir "${OUTPUT_DIR}" \
+  "${@:2}"
