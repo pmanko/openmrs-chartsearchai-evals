@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import json
 import os
 import time
-from typing import Any
+from typing import Any, Sequence
 from uuid import uuid4
 
 import requests
@@ -323,6 +324,8 @@ class OpenMrsGlobalPropertyGuard:
         password: str | None = None,
         reference_date: str | None = None,
         rate_limit_per_minute: str | None = None,
+        ensure_hub_models: Sequence[str] = (),
+        ensure_providers: Sequence[str] = (),
         session: requests.Session | None = None,
         timeout: float = 30.0,
     ) -> None:
@@ -332,6 +335,12 @@ class OpenMrsGlobalPropertyGuard:
             self.updates["chartsearchai.referenceDate"] = str(reference_date)
         if rate_limit_per_minute is not None:
             self.updates["chartsearchai.rateLimitPerMinute"] = str(rate_limit_per_minute)
+        self.ensure_hub_models = tuple(
+            dict.fromkeys(str(m).strip() for m in ensure_hub_models if str(m).strip())
+        )
+        self.ensure_providers = tuple(
+            dict.fromkeys(str(p).strip() for p in ensure_providers if str(p).strip())
+        )
         self.timeout = timeout
         self._session = session or requests.Session()
         self._session.auth = (
@@ -381,21 +390,80 @@ class OpenMrsGlobalPropertyGuard:
         data = resp.json() if resp.text else {}
         return data.get("uuid") if isinstance(data, dict) else uuid
 
+    def _apply_property(self, prop_name: str, new_val: str) -> None:
+        existing = self._lookup_property(prop_name)
+        if existing is not None:
+            uuid = existing.get("uuid")
+            old_val = "" if existing.get("value") is None else str(existing.get("value"))
+            self._prior.append(
+                {"property": prop_name, "existed": True, "uuid": uuid, "value": old_val}
+            )
+            self._set_property(prop_name, uuid, new_val)
+        else:
+            created_uuid = self._set_property(prop_name, None, new_val)
+            self._prior.append(
+                {"property": prop_name, "existed": False, "uuid": created_uuid, "value": ""}
+            )
+
     def __enter__(self) -> "OpenMrsGlobalPropertyGuard":
         self._prior = []
         for prop_name, new_val in self.updates.items():
-            existing = self._lookup_property(prop_name)
-            if existing is not None:
-                uuid = existing.get("uuid")
-                old_val = "" if existing.get("value") is None else str(existing.get("value"))
-                self._prior.append(
-                    {"property": prop_name, "existed": True, "uuid": uuid, "value": old_val}
+            self._apply_property(prop_name, new_val)
+
+        if self.ensure_providers:
+            existing_prov = self._lookup_property("chartsearchai.providers.enabled")
+            raw_prov = (existing_prov or {}).get("value") or ""
+            current_prov = [p.strip() for p in str(raw_prov).split(",") if p.strip()]
+            missing_prov = [p for p in self.ensure_providers if p not in current_prov]
+            if missing_prov:
+                self._apply_property(
+                    "chartsearchai.providers.enabled",
+                    ",".join([*current_prov, *missing_prov]),
                 )
-                self._set_property(prop_name, uuid, new_val)
-            else:
-                created_uuid = self._set_property(prop_name, None, new_val)
-                self._prior.append(
-                    {"property": prop_name, "existed": False, "uuid": created_uuid, "value": ""}
+
+        if self.ensure_hub_models:
+            existing_presets = self._lookup_property("chartsearchai.hub.presets")
+            raw_presets = (existing_presets or {}).get("value") or ""
+            try:
+                parsed_presets = json.loads(raw_presets) if str(raw_presets).strip() else []
+            except json.JSONDecodeError:
+                parsed_presets = []
+            if not isinstance(parsed_presets, list):
+                parsed_presets = []
+            known_ids = {
+                str(entry.get("id")).strip()
+                for entry in parsed_presets
+                if isinstance(entry, dict) and entry.get("id")
+            }
+            added = False
+            for idx, model_id in enumerate(self.ensure_hub_models):
+                if model_id in known_ids:
+                    continue
+                parsed_presets.append(
+                    {
+                        "id": model_id,
+                        "label": model_id,
+                        "description": f"Temporary evaluation preset for {model_id}.",
+                        "default": False,
+                        "selection_priority": 100 + len(parsed_presets) + idx,
+                        "model": model_id,
+                        "execution": {
+                            "mode": "quick",
+                            "preset_id": model_id,
+                            "checks": {
+                                "temporal": "enforce",
+                                "confidence": "findings",
+                                "drug_safety": True,
+                            },
+                        },
+                    }
+                )
+                known_ids.add(model_id)
+                added = True
+            if added:
+                self._apply_property(
+                    "chartsearchai.hub.presets",
+                    json.dumps(parsed_presets, separators=(",", ":")),
                 )
         return self
 

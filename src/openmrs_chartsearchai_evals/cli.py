@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import nullcontext
+from contextlib import ExitStack, nullcontext
 import importlib.util
 import json
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 from typing import Any
 
 from clinical_eval_core.adjudicate import run_adjudication
@@ -38,6 +39,7 @@ from .defaults import (
     resolve_arm_metadata,
     resolve_data_root,
 )
+from .doctor import inspect_openmrs_readiness
 from .transport import ChartSearchAiTransport, OpenMrsGlobalPropertyGuard
 
 
@@ -47,6 +49,91 @@ def _resolve_run_dir(args: argparse.Namespace) -> Path:
     if getattr(args, "run_id", None):
         return Path(args.output_dir) / args.run_id
     raise SystemExit("Pass either <run_id> or --run-dir PATH.")
+
+
+def _split_csv(raw: str | None) -> list[str]:
+    if not raw:
+        return []
+    return [part.strip() for part in raw.split(",") if part.strip()]
+
+
+def _synthesize_arm_card(backend_id: str, spec: dict[str, Any]) -> dict[str, Any]:
+    model_name = str(spec.get("modelName") or backend_id)
+    provider = str(spec.get("provider") or "hub")
+    label = str(spec.get("label") or backend_id)
+    return {
+        "title": label,
+        "short_title": model_name,
+        "label": label,
+        "kind": str(spec.get("kind") or "provider_arm"),
+        "path": provider,
+        "models": [{"id": model_name, "open_weight": True}],
+        "config": {
+            "provider": provider,
+            "preset_id": model_name,
+        },
+    }
+
+
+def _stage_filtered_comparison_root(
+    stack: ExitStack,
+    data_root: Path,
+    comparison_set_id: str,
+    *,
+    backends_csv: str | None,
+    scenarios_csv: str | None,
+) -> Path:
+    backend_overrides = _split_csv(backends_csv)
+    scenario_overrides = _split_csv(scenarios_csv)
+    if not backend_overrides and not scenario_overrides:
+        return data_root
+
+    cset_path = data_root / "comparison_sets" / f"{comparison_set_id}.json"
+    cset_data = json.loads(cset_path.read_text(encoding="utf-8"))
+    all_backends = json.loads((data_root / "backends.json").read_text(encoding="utf-8"))
+
+    if backend_overrides:
+        unknown_backends = [b for b in backend_overrides if b not in all_backends]
+        if unknown_backends:
+            raise ValueError(f"Unknown backend ID(s): {', '.join(unknown_backends)}")
+        cset_data["backend_ids"] = backend_overrides
+
+    if scenario_overrides:
+        unknown_scenarios = [
+            s for s in scenario_overrides if not (data_root / "scenarios" / f"{s}.json").is_file()
+        ]
+        if unknown_scenarios:
+            raise ValueError(f"Unknown scenario ID(s): {', '.join(unknown_scenarios)}")
+        cset_data["scenario_ids"] = scenario_overrides
+
+    tmpdir = Path(stack.enter_context(tempfile.TemporaryDirectory()))
+    for item in ("backends.json", "model_registry.json", "charts", "scenarios", "datasets"):
+        src = data_root / item
+        if src.exists():
+            (tmpdir / item).symlink_to(src, target_is_directory=src.is_dir())
+
+    (tmpdir / "comparison_sets").mkdir()
+    (tmpdir / "comparison_sets" / f"{comparison_set_id}.json").write_text(
+        json.dumps(cset_data, indent=2), encoding="utf-8"
+    )
+
+    merged_meta: dict[str, dict[str, Any]] = {}
+    fallback_meta = resolve_arm_metadata(data_root, "three-tier-closeout-200") or {}
+    merged_meta.update(fallback_meta)
+    base_meta = resolve_arm_metadata(data_root, comparison_set_id) or {}
+    merged_meta.update(base_meta)
+    for meta_file in sorted((data_root / "arm_metadata").glob("*.json")):
+        for key, val in json.loads(meta_file.read_text(encoding="utf-8")).items():
+            merged_meta.setdefault(key, val)
+    for bid in cset_data["backend_ids"]:
+        if bid not in merged_meta and bid in all_backends:
+            merged_meta[bid] = _synthesize_arm_card(bid, all_backends[bid])
+
+    (tmpdir / "arm_metadata").mkdir()
+    (tmpdir / "arm_metadata" / f"{comparison_set_id}.json").write_text(
+        json.dumps(merged_meta, indent=2), encoding="utf-8"
+    )
+    return tmpdir
 
 
 def _check_one(comparison_set_id: str, data_root: Path) -> tuple[str, int, str]:
@@ -82,13 +169,24 @@ def _build_parser() -> argparse.ArgumentParser:
     seed = sub.add_parser("seed", help="Seed curated demo slice into OpenMRS MariaDB")
     seed.add_argument("seed_args", nargs=argparse.REMAINDER, help="Arguments passed to seed_demo_slice.py")
 
+    doc = sub.add_parser("doctor", help="Check live OpenMRS + ChartSearchAI + synthetic patient readiness")
+    doc.add_argument("--data-root", help="Evaluation pack root directory")
+    doc.add_argument("--base-url", default=None, help=f"OpenMRS base URL (default: {DEFAULT_BASE_URL})")
+    doc.add_argument("--user", default=None, help="OpenMRS REST username (default: admin)")
+    doc.add_argument("--password", default=None, help="OpenMRS REST password")
+    doc.add_argument("--json", action="store_true", dest="as_json", help="Emit JSON readiness report")
+
     chk = sub.add_parser("check", help="Validate comparison set(s), arm metadata, and scenarios")
     chk.add_argument("comparison_set", nargs="?", default=DEFAULT_COMPARISON_SET)
     chk.add_argument("--all", action="store_true", help="Check every comparison set under comparison_sets/")
+    chk.add_argument("--backends", help="Comma-separated backend IDs overriding the comparison set")
+    chk.add_argument("--scenarios", help="Comma-separated scenario IDs overriding the comparison set")
     chk.add_argument("--data-root", help="Evaluation pack root directory")
 
     run = sub.add_parser("run", help="Run a comparison set against OpenMRS ChartSearchAI or OpenAI-compatible endpoints")
     run.add_argument("comparison_set", nargs="?", default=DEFAULT_COMPARISON_SET)
+    run.add_argument("--backends", help="Comma-separated backend IDs overriding the comparison set")
+    run.add_argument("--scenarios", help="Comma-separated scenario IDs overriding the comparison set")
     run.add_argument("--data-root", help="Evaluation pack root directory")
     run.add_argument("--output-dir", default=DEFAULT_OUTPUT_DIR)
     run.add_argument("--base-url", default=None, help=f"OpenMRS base URL (default: {DEFAULT_BASE_URL})")
@@ -191,76 +289,133 @@ def main(argv: list[str] | None = None) -> int:
         proc = subprocess.run([sys.executable, str(script), *seed_args], check=False)
         return proc.returncode
 
-    if args.command == "check":
+    if args.command == "doctor":
         data_root = resolve_data_root(args.data_root)
-        if args.all:
-            cset_ids = sorted(p.stem for p in (data_root / "comparison_sets").glob("*.json"))
+        diag = inspect_openmrs_readiness(
+            data_root=data_root,
+            base_url=args.base_url,
+            user=args.user,
+            password=args.password,
+        )
+        if args.as_json:
+            print(json.dumps(diag, indent=2))
         else:
-            cset_ids = [args.comparison_set]
-        for cid in cset_ids:
-            transport, n_backends, n_scenarios = _check_one(cid, data_root)
-            print(f"check {cid}: {transport} transport, {n_backends} arms, {n_scenarios} scenarios")
+            print(f"OpenMRS base URL: {diag['base_url']}")
+            print(f"REST session authenticated: {diag['session_authenticated']}")
+            if not diag["session_authenticated"]:
+                print(f"Session error: {diag.get('session_error', 'unauthenticated')}")
+            else:
+                gps = diag["global_properties"]
+                print(f"Providers enabled: {gps.get('chartsearchai.providers.enabled')}")
+                print(f"Hub endpoint: {gps.get('chartsearchai.hub.endpointUrl')}")
+                print(f"Hub presets: {', '.join(diag['hub_preset_ids']) or '(none)'}")
+                print(f"Reference date GP: {gps.get('chartsearchai.referenceDate') or '(unset)'}")
+                if "querystore_sample" in diag:
+                    print(f"QueryStore sample probe: {diag['querystore_sample']}")
+                present_count = sum(1 for p in diag["patients"].values() if p["present"])
+                total_count = len(diag["patients"])
+                print(f"Synthetic cohort patients: {present_count}/{total_count} present")
+                if diag["missing_patient_uuids"]:
+                    for uuid in diag["missing_patient_uuids"]:
+                        info = diag["patients"][uuid]
+                        print(f"  MISSING: {info['name']} ({uuid}, {info['cohort']})")
+                    print("Remediation: run `chartsearchai-eval seed --apply` to load PR #631 demo patients.")
+            print(f"Readiness: {'READY' if diag['ready'] else 'NOT READY'}")
+        return 0 if diag["ready"] else 1
+
+    if args.command == "check":
+        base_root = resolve_data_root(args.data_root)
+        if args.all and (args.backends or args.scenarios):
+            raise SystemExit("--backends/--scenarios cannot be combined with --all")
+        with ExitStack() as stack:
+            if args.all:
+                cset_ids = sorted(p.stem for p in (base_root / "comparison_sets").glob("*.json"))
+                effective_root = base_root
+            else:
+                cset_ids = [args.comparison_set]
+                effective_root = _stage_filtered_comparison_root(
+                    stack,
+                    base_root,
+                    args.comparison_set,
+                    backends_csv=args.backends,
+                    scenarios_csv=args.scenarios,
+                )
+            for cid in cset_ids:
+                transport, n_backends, n_scenarios = _check_one(cid, effective_root)
+                print(f"check {cid}: {transport} transport, {n_backends} arms, {n_scenarios} scenarios")
         return 0
 
     if args.command == "run":
-        data_root = resolve_data_root(args.data_root)
-        cset = load_comparison_set(data_root / "comparison_sets" / f"{args.comparison_set}.json")
-        backends = resolve_backends(cset.backend_ids, data_root / "backends.json")
-        validate_execution_contract(cset, backends)
-        arm_meta = resolve_arm_metadata(data_root, args.comparison_set, args.arm_metadata)
-        min_interval_s = (
-            0.0 if (args.configure_gp and args.min_interval_s is None) else args.min_interval_s
-        )
-        if cset.transport == "openai-compatible":
-            client: Any = OpenAICompatibleClient(
-                base_url=args.base_url,
-                min_interval_s=min_interval_s,
+        base_root = resolve_data_root(args.data_root)
+        with ExitStack() as stack:
+            data_root = _stage_filtered_comparison_root(
+                stack,
+                base_root,
+                args.comparison_set,
+                backends_csv=args.backends,
+                scenarios_csv=args.scenarios,
             )
-            gp_guard: Any = nullcontext()
-        else:
-            client = ChartSearchAiTransport(
-                base_url=args.base_url,
-                user=args.user,
-                password=args.password,
-                min_interval_s=min_interval_s,
+            cset = load_comparison_set(data_root / "comparison_sets" / f"{args.comparison_set}.json")
+            backends = resolve_backends(cset.backend_ids, data_root / "backends.json")
+            validate_execution_contract(cset, backends)
+            arm_meta = resolve_arm_metadata(data_root, args.comparison_set, args.arm_metadata)
+            min_interval_s = (
+                0.0 if (args.configure_gp and args.min_interval_s is None) else args.min_interval_s
             )
-            gp_guard = (
-                OpenMrsGlobalPropertyGuard(
+            if cset.transport == "openai-compatible":
+                client: Any = OpenAICompatibleClient(
+                    base_url=args.base_url,
+                    min_interval_s=min_interval_s,
+                )
+                gp_guard: Any = nullcontext()
+            else:
+                client = ChartSearchAiTransport(
                     base_url=args.base_url,
                     user=args.user,
                     password=args.password,
-                    reference_date=args.reference_date,
-                    rate_limit_per_minute=args.rate_limit_gp,
+                    min_interval_s=min_interval_s,
                 )
-                if args.configure_gp
-                else nullcontext()
-            )
-        with gp_guard:
-            result = run_comparison(
-                comparison_set_id=args.comparison_set,
-                client=client,
-                data_root=data_root,
-                output_dir=args.output_dir,
-                git_sha=args.git_sha,
-                target_provenance=(
-                    json.loads(Path(args.target_provenance).read_text(encoding="utf-8"))
-                    if args.target_provenance
-                    else None
-                ),
-                arm_metadata=arm_meta,
-                corpus_provenance=(
-                    json.loads(Path(args.corpus_provenance).read_text(encoding="utf-8"))
-                    if args.corpus_provenance
-                    else None
-                ),
-                resume_from=Path(args.resume) if args.resume else None,
-                reference_date=args.reference_date,
-                trace_file=args.trace_file,
-                dataset_id=DEFAULT_DATASET_ID,
-                dataset_version=DEFAULT_DATASET_VERSION,
-                schema_mapping_version=DEFAULT_SCHEMA_MAPPING_VERSION,
-                project_name="openmrs-chartsearchai-evals",
-            )
+                hub_models = [b.model_name for b in backends if b.provider == "hub" and b.model_name]
+                providers = [b.provider for b in backends if b.provider]
+                gp_guard = (
+                    OpenMrsGlobalPropertyGuard(
+                        base_url=args.base_url,
+                        user=args.user,
+                        password=args.password,
+                        reference_date=args.reference_date,
+                        rate_limit_per_minute=args.rate_limit_gp,
+                        ensure_hub_models=hub_models,
+                        ensure_providers=providers,
+                    )
+                    if args.configure_gp
+                    else nullcontext()
+                )
+            with gp_guard:
+                result = run_comparison(
+                    comparison_set_id=args.comparison_set,
+                    client=client,
+                    data_root=data_root,
+                    output_dir=args.output_dir,
+                    git_sha=args.git_sha,
+                    target_provenance=(
+                        json.loads(Path(args.target_provenance).read_text(encoding="utf-8"))
+                        if args.target_provenance
+                        else None
+                    ),
+                    arm_metadata=arm_meta,
+                    corpus_provenance=(
+                        json.loads(Path(args.corpus_provenance).read_text(encoding="utf-8"))
+                        if args.corpus_provenance
+                        else None
+                    ),
+                    resume_from=Path(args.resume) if args.resume else None,
+                    reference_date=args.reference_date,
+                    trace_file=args.trace_file,
+                    dataset_id=DEFAULT_DATASET_ID,
+                    dataset_version=DEFAULT_DATASET_VERSION,
+                    schema_mapping_version=DEFAULT_SCHEMA_MAPPING_VERSION,
+                    project_name="openmrs-chartsearchai-evals",
+                )
         print(
             f"run {args.comparison_set}: {result.result_count} results -> {result.results_path}\n"
             f"report -> {result.report_path}"
@@ -330,6 +485,9 @@ def main(argv: list[str] | None = None) -> int:
             else None
         )
         cset = load_comparison_set(data_root / "comparison_sets" / f"{args.comparison_set}.json")
+        backends = resolve_backends(cset.backend_ids, data_root / "backends.json")
+        hub_models = [b.model_name for b in backends if b.provider == "hub" and b.model_name]
+        providers = [b.provider for b in backends if b.provider]
 
         def _client_factory(user: str, password: str) -> Any:
             if cset.transport == "openai-compatible":
@@ -348,6 +506,8 @@ def main(argv: list[str] | None = None) -> int:
                 password=args.password,
                 reference_date=args.reference_date,
                 rate_limit_per_minute=args.rate_limit_gp,
+                ensure_hub_models=hub_models,
+                ensure_providers=providers,
             )
             if args.configure_gp and cset.transport == "chartsearchai"
             else nullcontext()
