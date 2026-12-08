@@ -20,6 +20,7 @@ cd openmrs-contrib-ansible-docker-compose/files/emr-3-ai-hub
 cp env.template .env
 # Edit .env: set OMRS_DB_PASSWORD, MYSQL_ROOT_PASSWORD, GRAFANA_ADMIN_PASSWORD,
 # QUERYSTORE_PASSWORD, CHARTSEARCH_HUB_API_KEY, and optionally OPENROUTER_API_KEY.
+# For historical synthetic suites anchored at 2026-11-26, set HUB_ANCHOR=2026-11-26.
 docker compose pull
 docker compose up -d
 ```
@@ -64,7 +65,9 @@ Start with `quickstart-3`, which tests longitudinal HIV lab retrieval, HIV/TB dr
 .venv/bin/chartsearchai-eval run quickstart-3 --configure-gp
 ```
 
-Passing `--configure-gp` temporarily sets `chartsearchai.referenceDate`, relaxes the per-minute rate limit, ensures required `chartsearchai.hub.presets` entries exist, and restores your exact previous settings when the run finishes.
+Passing `--configure-gp` temporarily relaxes `chartsearchai.rateLimitPerMinute` and ensures required `chartsearchai.hub.presets` entries exist. It restores your previous OpenMRS Global Properties when the run finishes.
+
+Historical synthetic suites such as `macbook-engine-closeout-12`, `smoke-6`, and `three-tier-closeout-200` anchor medication windows to `2026-11-26`. Set `HUB_ANCHOR=2026-11-26` on `openmrs-ai-engine` before running those suites, because `openmrs-module-chartsearchai` does not forward `chartsearchai.referenceDate` to Hub endpoints.
 
 Want to test a different backend arm or single scenario without editing files? Use `--backends` and `--scenarios`:
 
