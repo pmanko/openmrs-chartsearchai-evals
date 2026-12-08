@@ -24,8 +24,9 @@ All scenarios target public, synthetic OpenMRS demonstration records documented 
 
 ## Installation and Quickstart
 
-Install the standalone package in a fresh virtual environment without cloning the upstream
-monorepo:
+See [TUTORIAL.md](TUTORIAL.md) for a step-by-step walkthrough covering Compose setup, local vs. OpenRouter model configuration, custom `--backends` overrides, and blind judging.
+
+Install the standalone package in a fresh virtual environment without cloning any upstream monorepo:
 
 ```bash
 uv venv && uv pip install --python .venv/bin/python -e ".[seed,dev]"
@@ -40,11 +41,12 @@ Run the full evaluation lifecycle with pre-configured ChartSearchAI defaults
 .venv/bin/chartsearchai-eval verify
 .venv/bin/chartsearchai-eval check --all
 
-# 2. (Optional) Seed the 5 curated PR #631 patients + newborn into local OpenMRS MariaDB
+# 2. Seed PR #631 clinical-breadth patients (if missing) and check stack readiness
 .venv/bin/chartsearchai-eval seed --apply
+.venv/bin/chartsearchai-eval doctor
 
-# 3. Run the 6-scenario smoke comparison (temporarily sets & restores OpenMRS GPs)
-.venv/bin/chartsearchai-eval run smoke-6 --configure-gp
+# 3. Run the 3-scenario pilot comparison (temporarily configures & restores OpenMRS GPs)
+.venv/bin/chartsearchai-eval run quickstart-3 --configure-gp
 
 # 4. Run deterministic assertions, blind LLM judging, and v2 JSON report emission
 .venv/bin/chartsearchai-eval expect <run_id>

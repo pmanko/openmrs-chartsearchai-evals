@@ -250,3 +250,93 @@ def test_cli_offline_end_to_end_smoke(tmp_path: Path, monkeypatch: pytest.Monkey
 
     rc_rep = main(["report", "--run-dir", str(run_dir)])
     assert rc_rep == 0
+
+
+def test_global_property_guard_ensures_missing_hub_presets_and_restores() -> None:
+    store: dict[str, dict[str, Any]] = {
+        "chartsearchai.referenceDate": {"uuid": "gp-ref", "property": "chartsearchai.referenceDate", "value": ""},
+        "chartsearchai.rateLimitPerMinute": {"uuid": "gp-rate", "property": "chartsearchai.rateLimitPerMinute", "value": "10"},
+        "chartsearchai.providers.enabled": {"uuid": "gp-prov", "property": "chartsearchai.providers.enabled", "value": "bundled"},
+        "chartsearchai.hub.presets": {
+            "uuid": "gp-presets",
+            "property": "chartsearchai.hub.presets",
+            "value": json.dumps([{"id": "gemma-4-12b", "model": "gemma-4-12b", "execution": {"mode": "quick"}}]),
+        },
+    }
+    prior_presets = store["chartsearchai.hub.presets"]["value"]
+
+    def _handler(method: str, url: str, kwargs: dict[str, Any]) -> _FakeResponse:
+        if method == "GET" and url.endswith("/ws/rest/v1/systemsetting"):
+            q = (kwargs.get("params") or {}).get("q")
+            matches = [v for k, v in store.items() if k == q]
+            return _FakeResponse(status_code=200, json_data={"results": matches})
+        if method == "POST" and "/ws/rest/v1/systemsetting/" in url:
+            uuid = url.rsplit("/", 1)[-1]
+            for item in store.values():
+                if item["uuid"] == uuid:
+                    item["value"] = kwargs["json"]["value"]
+                    return _FakeResponse(status_code=200, json_data=item)
+        raise AssertionError(f"unexpected {method} {url}")
+
+    sess = _FakeSession(_handler)
+    with OpenMrsGlobalPropertyGuard(
+        base_url="http://localhost:8889/openmrs",
+        reference_date="2026-11-26",
+        rate_limit_per_minute="600",
+        ensure_hub_models=("gemma-4-12b", "qwen-4-35b"),
+        ensure_providers=("hub",),
+        session=sess,  # type: ignore[arg-type]
+    ):
+        assert store["chartsearchai.providers.enabled"]["value"] == "bundled,hub"
+        presets_now = json.loads(store["chartsearchai.hub.presets"]["value"])
+        assert [p["id"] for p in presets_now] == ["gemma-4-12b", "qwen-4-35b"]
+
+    assert store["chartsearchai.providers.enabled"]["value"] == "bundled"
+    assert store["chartsearchai.hub.presets"]["value"] == prior_presets
+
+
+def test_check_override_backends_and_doctor(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    rc = main(["check", "quickstart-3", "--backends", "api-engine-gemma4-26b", "--scenarios", "am-cd4-history"])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "check quickstart-3: chartsearchai transport, 1 arms, 1 scenarios" in out
+
+    from openmrs_chartsearchai_evals.doctor import inspect_openmrs_readiness
+
+    monkeypatch.setattr(
+        "openmrs_chartsearchai_evals.cli.inspect_openmrs_readiness",
+        lambda **kwargs: {
+            "base_url": "http://localhost:8889/openmrs",
+            "session_authenticated": True,
+            "global_properties": {"chartsearchai.providers.enabled": "hub"},
+            "hub_preset_ids": ["gemma-4-12b", "gemma-4-e4b"],
+            "patients": {"p1": {"name": "Aloice Mukangu", "cohort": "canonical_hiv_demo", "present": True}},
+            "missing_patient_uuids": [],
+            "ready": True,
+        },
+    )
+    rc_doc = main(["doctor", "--json"])
+    doc_payload = json.loads(capsys.readouterr().out)
+    assert rc_doc == 0
+    assert doc_payload["ready"] is True
+
+    def _doctor_handler(method: str, url: str, kwargs: dict[str, Any]) -> _FakeResponse:
+        if url.endswith("/ws/rest/v1/session"):
+            return _FakeResponse(status_code=200, json_data={"authenticated": True})
+        if url.endswith("/ws/rest/v1/systemsetting"):
+            q = (kwargs.get("params") or {}).get("q")
+            if q == "chartsearchai.providers.enabled":
+                return _FakeResponse(status_code=200, json_data={"results": [{"property": q, "value": "hub"}]})
+            return _FakeResponse(status_code=200, json_data={"results": []})
+        if "/ws/rest/v1/patient/" in url:
+            return _FakeResponse(status_code=200, json_data={"uuid": "p"})
+        if url.endswith("/ws/rest/v1/querystore/patientrecord"):
+            return _FakeResponse(status_code=200, json_data={"totalCount": 42, "projectionComplete": True})
+        raise AssertionError(f"unexpected {method} {url}")
+
+    live_diag = inspect_openmrs_readiness(
+        data_root=Path(__file__).resolve().parents[1],
+        session=_FakeSession(_doctor_handler),  # type: ignore[arg-type]
+    )
+    assert live_diag["ready"] is True
+    assert live_diag["querystore_sample"]["total_count"] == 42

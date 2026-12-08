@@ -1,0 +1,13 @@
+{
+  "id": "quickstart-3",
+  "transport": "chartsearchai",
+  "description": "Fast 3-scenario pilot comparison covering longitudinal HIV labs, HIV/TB drug-safety checking, and out-of-chart abstention honesty.",
+  "scenario_ids": [
+    "am-cd4-history",
+    "d631-tb-hiv-ddi-dtg",
+    "abstain-out-of-chart"
+  ],
+  "backend_ids": [
+    "mac-engine-gemma4-e4b"
+  ]
+}

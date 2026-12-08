@@ -1,0 +1,27 @@
+{
+  "mac-engine-gemma4-e4b": {
+    "title": "OpenMRS AI Engine (Gemma 4 E4B)",
+    "short_title": "Engine E4B",
+    "label": "OpenMRS AI Engine · Gemma 4 E4B",
+    "kind": "provider_arm",
+    "path": "hub",
+    "tier": "tier2_local_mac",
+    "tier_label": "Local GGUF / Laptop",
+    "models": [
+      {
+        "id": "gemma-4-e4b",
+        "family": "Gemma 4",
+        "params": "E4B",
+        "license": "Apache-2.0",
+        "open_weight": true
+      }
+    ],
+    "config": {
+      "provider": "hub",
+      "preset_id": "gemma-4-e4b",
+      "temporal_gate": "enforce",
+      "drug_safety": true,
+      "enrichers": ["terminology_kb", "who_smart_hiv_kb", "drug_safety_packs"]
+    }
+  }
+}
