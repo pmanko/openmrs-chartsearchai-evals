@@ -44,11 +44,22 @@ class _FakeResponse:
                 yield line
 
 
+class _FakeCookieJar:
+    def __init__(self) -> None:
+        self.values: dict[str, str] = {"JSESSIONID": "stale"}
+        self.clear_count = 0
+
+    def clear(self) -> None:
+        self.clear_count += 1
+        self.values.clear()
+
+
 class _FakeSession:
     def __init__(self, handler) -> None:
         self._handler = handler
         self.auth = None
         self.headers: dict[str, str] = {}
+        self.cookies = _FakeCookieJar()
         self.calls: list[tuple[str, str, dict[str, Any]]] = []
 
     def request(self, method: str, url: str, **kwargs: Any) -> _FakeResponse:
@@ -341,3 +352,43 @@ def test_check_override_backends_and_doctor(monkeypatch: pytest.MonkeyPatch, cap
     assert live_diag["ready"] is True
     assert live_diag["querystore_sample"]["total_count"] == 42
     assert "HUB_ANCHOR=2026-11-26" in live_diag["hub_anchor_hint"]
+
+
+def test_global_property_guard_clears_stale_cookies_and_retries_on_401() -> None:
+    store: dict[str, dict[str, Any]] = {
+        "chartsearchai.referenceDate": {"uuid": "gp-ref", "property": "chartsearchai.referenceDate", "value": ""},
+        "chartsearchai.rateLimitPerMinute": {"uuid": "gp-rate", "property": "chartsearchai.rateLimitPerMinute", "value": "10"},
+    }
+    post_attempts = 0
+    sess: _FakeSession
+
+    def _handler(method: str, url: str, kwargs: dict[str, Any]) -> _FakeResponse:
+        nonlocal post_attempts
+        if method == "GET" and url.endswith("/ws/rest/v1/systemsetting"):
+            q = (kwargs.get("params") or {}).get("q")
+            return _FakeResponse(status_code=200, json_data={"results": [v for k, v in store.items() if k == q]})
+        if method == "POST" and "/ws/rest/v1/systemsetting/" in url:
+            post_attempts += 1
+            if sess.cookies.values:
+                return _FakeResponse(status_code=401, text="HTTP Status 401")
+            uuid = url.rsplit("/", 1)[-1]
+            for item in store.values():
+                if item["uuid"] == uuid:
+                    item["value"] = kwargs["json"]["value"]
+                    return _FakeResponse(status_code=200, json_data=item)
+        raise AssertionError(f"unexpected {method} {url}")
+
+    sess = _FakeSession(_handler)
+    with OpenMrsGlobalPropertyGuard(
+        base_url="http://localhost:8889/openmrs",
+        reference_date="2026-11-26",
+        rate_limit_per_minute="600",
+        session=sess,  # type: ignore[arg-type]
+    ):
+        assert store["chartsearchai.rateLimitPerMinute"]["value"] == "600"
+        sess.cookies.values["JSESSIONID"] = "expired-after-30m"
+
+    assert sess.cookies.clear_count >= 2
+    assert store["chartsearchai.rateLimitPerMinute"]["value"] == "10"
+    assert store["chartsearchai.referenceDate"]["value"] == ""
+    assert post_attempts >= 5
