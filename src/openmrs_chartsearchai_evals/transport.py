@@ -354,12 +354,24 @@ class OpenMrsGlobalPropertyGuard:
         self._session.headers.update({"Content-Type": "application/json"})
         self._prior: list[dict[str, Any]] = []
 
+    def _clear_cookies(self) -> None:
+        cookies = getattr(self._session, "cookies", None)
+        if cookies is not None:
+            cookies.clear()
+
     def _lookup_property(self, prop_name: str) -> dict[str, Any] | None:
         resp = self._session.get(
             f"{self.base_url}/ws/rest/v1/systemsetting",
             params={"q": prop_name, "v": "full"},
             timeout=self.timeout,
         )
+        if resp.status_code == 401:
+            self._clear_cookies()
+            resp = self._session.get(
+                f"{self.base_url}/ws/rest/v1/systemsetting",
+                params={"q": prop_name, "v": "full"},
+                timeout=self.timeout,
+            )
         if not resp.ok:
             raise RuntimeError(
                 f"Failed to query OpenMRS systemsetting {prop_name!r} [{resp.status_code}]: {resp.text[:300]}"
@@ -371,18 +383,16 @@ class OpenMrsGlobalPropertyGuard:
         return None
 
     def _set_property(self, prop_name: str, uuid: str | None, value: str) -> str | None:
-        if uuid:
-            resp = self._session.post(
-                f"{self.base_url}/ws/rest/v1/systemsetting/{uuid}",
-                json={"value": value},
-                timeout=self.timeout,
-            )
-        else:
-            resp = self._session.post(
-                f"{self.base_url}/ws/rest/v1/systemsetting",
-                json={"property": prop_name, "value": value},
-                timeout=self.timeout,
-            )
+        url = (
+            f"{self.base_url}/ws/rest/v1/systemsetting/{uuid}"
+            if uuid
+            else f"{self.base_url}/ws/rest/v1/systemsetting"
+        )
+        payload = {"value": value} if uuid else {"property": prop_name, "value": value}
+        resp = self._session.post(url, json=payload, timeout=self.timeout)
+        if resp.status_code == 401:
+            self._clear_cookies()
+            resp = self._session.post(url, json=payload, timeout=self.timeout)
         if not resp.ok:
             raise RuntimeError(
                 f"Failed to set OpenMRS systemsetting {prop_name!r} [{resp.status_code}]: {resp.text[:300]}"
@@ -468,6 +478,7 @@ class OpenMrsGlobalPropertyGuard:
         return self
 
     def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
+        self._clear_cookies()
         errors: list[str] = []
         for item in reversed(self._prior):
             try:
@@ -479,6 +490,13 @@ class OpenMrsGlobalPropertyGuard:
                         params={"purge": "true"},
                         timeout=self.timeout,
                     )
+                    if resp.status_code == 401:
+                        self._clear_cookies()
+                        resp = self._session.delete(
+                            f"{self.base_url}/ws/rest/v1/systemsetting/{item['uuid']}",
+                            params={"purge": "true"},
+                            timeout=self.timeout,
+                        )
                     if resp.status_code >= 400:
                         errors.append(f"{item['property']}: HTTP {resp.status_code}")
             except Exception as restore_exc:  # pragma: no cover - defensive restore tracking
