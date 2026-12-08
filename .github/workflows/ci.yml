@@ -17,9 +17,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install pytest
-        run: pip install pytest
+      - name: Install package and test dependencies
+        run: pip install -e ".[dev]"
       - name: Verify evaluation pack integrity and OpenMRS hygiene
-        run: |
-          python scripts/verify_pack.py
-          pytest -q
+        run: python scripts/verify_pack.py
+      - name: Validate all comparison sets with chartsearchai-eval
+        run: chartsearchai-eval check --all
+      - name: Run unit and offline pipeline tests
+        run: pytest -q
