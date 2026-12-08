@@ -310,6 +310,8 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"Hub endpoint: {gps.get('chartsearchai.hub.endpointUrl')}")
                 print(f"Hub presets: {', '.join(diag['hub_preset_ids']) or '(none)'}")
                 print(f"Reference date GP: {gps.get('chartsearchai.referenceDate') or '(unset)'}")
+                if diag.get("hub_anchor_hint"):
+                    print(f"Hub anchor note: {diag['hub_anchor_hint']}")
                 if "querystore_sample" in diag:
                     print(f"QueryStore sample probe: {diag['querystore_sample']}")
                 present_count = sum(1 for p in diag["patients"].values() if p["present"])
