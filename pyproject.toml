@@ -13,7 +13,7 @@ authors = [
   { name = "OpenMRS ChartSearchAI Contributors" }
 ]
 dependencies = [
-  "clinical-eval-core @ git+https://github.com/pmanko/clinical-ai-validation-harness.git@6d6de6317e8a965c41cf9b646808d39480f444a7#subdirectory=packages/clinical-eval-core",
+  "clinical-eval-core @ git+https://github.com/pmanko/clinical-ai-validation-harness.git@d91f5d8e28d382e0a7dcfb204a41b726285c2f38#subdirectory=packages/clinical-eval-core",
 ]
 
 [project.optional-dependencies]
