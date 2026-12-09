@@ -136,6 +136,21 @@ def _stage_filtered_comparison_root(
     return tmpdir
 
 
+def _default_git_sha() -> str | None:
+    try:
+        proc = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        sha = proc.stdout.strip()
+        return sha or None if proc.returncode == 0 else None
+    except Exception:
+        return None
+
+
 def _check_one(comparison_set_id: str, data_root: Path) -> tuple[str, int, str]:
     cset = load_comparison_set(data_root / "comparison_sets" / f"{comparison_set_id}.json")
     backends = resolve_backends(cset.backend_ids, data_root / "backends.json")
@@ -198,6 +213,7 @@ def _build_parser() -> argparse.ArgumentParser:
     run.add_argument("--rate-limit-gp", default="600", help="Temporary chartsearchai.rateLimitPerMinute when --configure-gp is set (default: 600)")
     run.add_argument("--min-interval-s", type=float, default=None, help="Minimum interval between requests in seconds")
     run.add_argument("--git-sha", help="Optional target/runner revision")
+    run.add_argument("--hardware-metadata", help="Optional JSON file of serving hardware metadata")
     run.add_argument("--target-provenance", help="Optional JSON file of target provenance entries")
     run.add_argument("--corpus-provenance", help="Optional JSON file of corpus provenance metadata")
     run.add_argument("--trace-file", help="Optional trace JSONL file to capture")
@@ -235,7 +251,7 @@ def _build_parser() -> argparse.ArgumentParser:
     adj.add_argument("--seed", type=int, default=0)
     adj.add_argument("--from", dest="from_answers")
 
-    rep = sub.add_parser("report", help="Emit v2 JSON report packet (report-data.json, run-summary.json)")
+    rep = sub.add_parser("report", help="Emit v2 JSON report packet (report-data.json, run-summary.json, dashboard-data.json)")
     rep.add_argument("run_id", nargs="?")
     rep.add_argument("--run-dir", help="Explicit run directory (overrides run_id)")
     rep.add_argument("--output-dir", default=DEFAULT_OUTPUT_DIR)
@@ -398,7 +414,12 @@ def main(argv: list[str] | None = None) -> int:
                     client=client,
                     data_root=data_root,
                     output_dir=args.output_dir,
-                    git_sha=args.git_sha,
+                    git_sha=args.git_sha or _default_git_sha(),
+                    hardware_metadata=(
+                        json.loads(Path(args.hardware_metadata).read_text(encoding="utf-8"))
+                        if args.hardware_metadata
+                        else None
+                    ),
                     target_provenance=(
                         json.loads(Path(args.target_provenance).read_text(encoding="utf-8"))
                         if args.target_provenance

@@ -49,10 +49,10 @@ Run the full evaluation lifecycle with pre-configured ChartSearchAI defaults
 # Note: set HUB_ANCHOR=2026-11-26 on openmrs-ai-engine for historical suites such as smoke-6 or macbook-engine-closeout-12.
 .venv/bin/chartsearchai-eval run quickstart-3 --configure-gp
 
-# 4. Run deterministic assertions, blind LLM judging, and v2 JSON report emission
+# 4. Run deterministic assertions, blind LLM judging, and portable v2 report emission
 .venv/bin/chartsearchai-eval expect <run_id>
 .venv/bin/chartsearchai-eval judge <run_id> --blind
-.venv/bin/chartsearchai-eval report <run_id>
+.venv/bin/chartsearchai-eval report <run_id>  # writes report-data.json, run-summary.json, dashboard-data.json + shards
 
 # 5. Concurrent multi-clinician SSE throughput & TTFT/TPOT benchmark
 .venv/bin/chartsearchai-eval concurrency smoke-6 --backend-id mac-engine-qwen4-35b --users 4 --turns-per-user 2

@@ -242,17 +242,34 @@ def test_cli_offline_end_to_end_smoke(tmp_path: Path, monkeypatch: pytest.Monkey
             )
 
     monkeypatch.setattr("openmrs_chartsearchai_evals.cli.ChartSearchAiTransport", _FakeChartTransport)
+    hw_path = tmp_path / "hardware.json"
+    hw_path.write_text(json.dumps({"chip": "Apple M3 Ultra", "memory_gb": 64}), encoding="utf-8")
     out_dir = tmp_path / "runs"
-    rc = main(["run", "mini", "--data-root", str(data_root), "--output-dir", str(out_dir)])
+    rc = main(
+        [
+            "run",
+            "mini",
+            "--data-root",
+            str(data_root),
+            "--output-dir",
+            str(out_dir),
+            "--hardware-metadata",
+            str(hw_path),
+        ]
+    )
     assert rc == 0
 
     run_dir = next(out_dir.iterdir())
     assert (run_dir / "results.jsonl").is_file()
     report_blob = json.loads((run_dir / "report-data.json").read_text(encoding="utf-8"))
     summary_blob = json.loads((run_dir / "run-summary.json").read_text(encoding="utf-8"))
+    dash_blob = json.loads((run_dir / "dashboard-data.json").read_text(encoding="utf-8"))
     assert report_blob["schema"] == "clinical_eval.report.v2"
     assert summary_blob["schema"] == "clinical_eval.summary.v2"
+    assert dash_blob["schema"] == "clinical_eval.dashboard.v2"
     assert summary_blob["reference_date"] == "2026-11-26"
+    assert summary_blob["hardware"] == {"chip": "Apple M3 Ultra", "memory_gb": 64}
+    assert any((run_dir / "dashboard-details").glob("*.json"))
 
     # Verify frozen charts work with clinical_eval_core.judge_prep --blind offline.
     judge_prep.main([str(run_dir), "--blind"])
@@ -261,6 +278,7 @@ def test_cli_offline_end_to_end_smoke(tmp_path: Path, monkeypatch: pytest.Monkey
 
     rc_rep = main(["report", "--run-dir", str(run_dir)])
     assert rc_rep == 0
+    assert (run_dir / "dashboard-data.json").is_file()
 
 
 def test_global_property_guard_ensures_missing_hub_presets_and_restores() -> None:
