@@ -107,7 +107,9 @@ Key output files inside `artifacts/validate/<run_id>/`:
 
 - `results.jsonl`: Raw envelopes, latency breakdowns, token counts, and citation counts per turn.
 - `expectations.jsonl`: Deterministic pass/fail checks for dates, active medications, and abstentions.
-- `report-data.json` and `run-summary.json`: Normalized v2 comparison packet ready for dashboards or CI gates.
+- `report-data.json`, `run-summary.json`, `dashboard-data.json`, and `dashboard-details/`: Portable v2 comparison packet ready for `preview-report.py`, `publish-report.py`, or CI gates.
+
+Pass `--hardware-metadata <hardware.json>`, `--git-sha <sha>`, and `--trace-file <trace.jsonl>` to `chartsearchai-eval run` when capturing publication-ready runs (`--git-sha` defaults to the active repository revision when omitted).
 
 ## 7. Scale Up to Full Comparison Sets
 
