@@ -369,7 +369,7 @@ def test_check_override_backends_and_doctor(monkeypatch: pytest.MonkeyPatch, cap
     )
     assert live_diag["ready"] is True
     assert live_diag["querystore_sample"]["total_count"] == 42
-    assert "HUB_ANCHOR=2026-11-26" in live_diag["hub_anchor_hint"]
+    assert "OPENMRS_AI_REFERENCE_DATE=2026-11-26" in live_diag["hub_anchor_hint"]
 
 
 def test_global_property_guard_clears_stale_cookies_and_retries_on_401() -> None:

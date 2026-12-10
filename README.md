@@ -46,7 +46,7 @@ Run the full evaluation lifecycle with pre-configured ChartSearchAI defaults
 .venv/bin/chartsearchai-eval doctor
 
 # 3. Run the 3-scenario pilot comparison (temporarily configures & restores OpenMRS GPs)
-# Note: set HUB_ANCHOR=2026-11-26 on openmrs-ai-engine for historical suites such as smoke-6 or macbook-engine-closeout-12.
+# Note: set OPENMRS_AI_REFERENCE_DATE=2026-11-26 on openmrs-ai-engine for historical suites such as smoke-6 or macbook-engine-closeout-12.
 .venv/bin/chartsearchai-eval run quickstart-3 --configure-gp
 
 # 4. Run deterministic assertions, blind LLM judging, and portable v2 report emission

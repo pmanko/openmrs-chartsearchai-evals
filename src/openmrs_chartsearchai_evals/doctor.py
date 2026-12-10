@@ -59,7 +59,7 @@ def inspect_openmrs_readiness(
         "patients": {},
         "missing_patient_uuids": [],
         "hub_anchor_hint": (
-            "Set HUB_ANCHOR=2026-11-26 on openmrs-ai-engine when running historical "
+            "Set OPENMRS_AI_REFERENCE_DATE=2026-11-26 on openmrs-ai-engine when running historical "
             "synthetic suites anchored at 2026-11-26."
         ),
         "ready": False,
