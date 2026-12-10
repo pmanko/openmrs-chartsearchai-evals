@@ -8,21 +8,23 @@ Every scenario uses synthetic public patient records, so you need zero real pati
 You can pair `openmrs-ai-engine` with either local weights or a hosted OpenAI-compatible API:
 
 - **Local GGUF (`llama-router` or host Metal):** Default mode in `openmrs-contrib-ansible-docker-compose` (`files/emr-3-ai-hub`). `openmrs-ai-engine` automatically downloads and SHA-256 verifies pinned GGUFs such as `gemma-4-12b` and `gemma-e4b`.
-- **Hosted Open-Weight API (`OpenRouter`):** Fastest way to run multi-model comparisons on a laptop without large GPU memory. Set `MED_AGENT_LLM_PROVIDER=openrouter` and `OPENROUTER_API_KEY` in `.env`, and clear `MED_AGENT_PRELOAD_MODELS=`.
+- **Hosted Open-Weight API (`OpenRouter`):** Fastest way to run multi-model comparisons on a laptop without large GPU memory. Set `OPENMRS_AI_SOUTHBOUND_PROVIDER=openrouter` and `OPENROUTER_API_KEY` in `.env`, and clear `OPENMRS_AI_PRELOAD_MODELS=`.
 
 ## 2. Start the OpenMRS 3 Stack
 
-Clone the Compose stack and bring up the AI hub overlay:
+The `emr-3-ai-hub` stack runs published images only. Until [openmrs-contrib-ansible-docker-compose#81](https://github.com/openmrs/openmrs-contrib-ansible-docker-compose/pull/81) merges, fetch the stack files from that pull request:
 
 ```bash
 git clone https://github.com/openmrs/openmrs-contrib-ansible-docker-compose.git
-cd openmrs-contrib-ansible-docker-compose/files/emr-3-ai-hub
+cd openmrs-contrib-ansible-docker-compose
+git fetch origin pull/81/head:emr-3-ai-hub && git checkout emr-3-ai-hub   # skip once #81 merges
+cd files/emr-3-ai-hub
 cp env.template .env
 # Edit .env: set OMRS_DB_PASSWORD, MYSQL_ROOT_PASSWORD, GRAFANA_ADMIN_PASSWORD,
-# QUERYSTORE_PASSWORD, CHARTSEARCH_HUB_API_KEY, and optionally OPENROUTER_API_KEY.
-# For historical synthetic suites anchored at 2026-11-26, set HUB_ANCHOR=2026-11-26.
+# OPENMRS_AI_QUERYSTORE_PASSWORD, CHARTSEARCH_HUB_API_KEY, and optionally OPENROUTER_API_KEY.
+# For historical synthetic suites anchored at 2026-11-26, set OPENMRS_AI_REFERENCE_DATE=2026-11-26.
 docker compose pull
-docker compose up -d
+docker compose up -d --no-build
 ```
 
 Wait until OpenMRS responds cleanly at `http://localhost:8889/openmrs/ws/rest/v1/session`.
@@ -67,7 +69,7 @@ Start with `quickstart-3`, which tests longitudinal HIV lab retrieval, HIV/TB dr
 
 Passing `--configure-gp` temporarily relaxes `chartsearchai.rateLimitPerMinute` and ensures required `chartsearchai.hub.presets` entries exist. It restores your previous OpenMRS Global Properties when the run finishes.
 
-Historical synthetic suites such as `macbook-engine-closeout-12`, `smoke-6`, and `three-tier-closeout-200` anchor medication windows to `2026-11-26`. Set `HUB_ANCHOR=2026-11-26` on `openmrs-ai-engine` before running those suites, because `openmrs-module-chartsearchai` does not forward `chartsearchai.referenceDate` to Hub endpoints.
+Historical synthetic suites such as `macbook-engine-closeout-12`, `smoke-6`, and `three-tier-closeout-200` anchor medication windows to `2026-11-26`. Set `OPENMRS_AI_REFERENCE_DATE=2026-11-26` on `openmrs-ai-engine` before running those suites, because `openmrs-module-chartsearchai` does not forward `chartsearchai.referenceDate` to Hub endpoints.
 
 Want to test a different backend arm or single scenario without editing files? Use `--backends` and `--scenarios`:
 
